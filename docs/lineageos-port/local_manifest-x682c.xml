@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Corrected hot10 / X682C manifest.
+  Replaces the DMCA'd PixelExperience remotes from upstream local_manifest-11.xml
+  with the surviving Infinix-Devices-Series forks. Verify(2026-11-30).
+  Place at .repo/local_manifests/x682c.xml after `repo init` on lineage-18.1.
+-->
+<manifest>
+  <remote name="ids" fetch="https://github.com/Infinix-Devices-Series" />
+
+  <project path="device/infinix/hot10" name="android_device_infinix_hot10"
+           remote="ids" revision="nad-11" />
+  <project path="vendor/infinix/hot10" name="android_vendor_infinix_hot10"
+           remote="ids" revision="lineage-18.1" />
+  <project path="vendor/mediatek/ims" name="vendor_mediatek_ims"
+           remote="ids" revision="eleven" />
+  <project path="vendor/mediatek/interfaces" name="vendor_mediatek_interfaces"
+           remote="ids" revision="lineage-18.1" />
+  <project path="vendor/mediatek/opensource" name="vendor_mediatek-opensource"
+           remote="ids" revision="lineage-18.1" />
+</manifest>

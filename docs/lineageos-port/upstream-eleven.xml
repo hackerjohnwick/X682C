@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+
+  <remote  name="Infinix-MT6768-LDM"
+           fetch="https://github.com/Infinix-MT6768-LDM"
+           revision="eleven"/>
+
+  <remote  name="Layeard"
+           fetch="https://github.com/Layeard"
+           revision="lineage-18.1"/>
+
+ <!-- Device Trees -->
+  <project path="device/infinix/hot10" name="android_device_infinix_hot10" remote="Layeard"/>
+
+ <!-- Vendor Trees -->
+  <project path="vendor/infinix/hot10" name="android_vendor_infinix_hot10" remote="Layeard"/>
+  
+ <!-- Extras -->
+  <project path="vendor/mediatek/ims" name="android_vendor_mediatek_ims" remote="Infinix-MT6768-LDM"/>
+  <project path="vendor/mediatek/interfaces" name="PixelExperience/vendor_mediatek_interfaces" remote="github" revision="eleven"/>
+
+</manifest>

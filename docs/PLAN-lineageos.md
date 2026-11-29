@@ -5,11 +5,13 @@ dynamic partitions, **non-A/B**, bootloader unlocked (data wiped). Stock build:
 `X682C-H694CD-Q-GL-220729V366`.
 
 Reality check: there is **no official LineageOS or OrangeFox build** for X682C.
-This is a port. Existing base: unofficial TWRP device tree
-(`Infinix-G70/android_device_twrp_infinix_x682c`) and an unofficial
-`x682c-twrp.img`. Latest LineageOS (23.x / Android 16) may not run on the 4.14
-kernel; target **LineageOS 21 (Android 14)** first, fall back to a LineageOS GSI
-if the kernel/device tree will not boot.
+This is a port. Source inventory for the full ROM build (device tree, kernel,
+vendor blobs, corrected manifest) is in
+[docs/lineageos-port/README.md](lineageos-port/README.md). A public `hot10`
+LOS 18.1 tree matches this board; target **LineageOS 18.1** first, with
+LineageOS 17.1 as the closest-match fallback. LOS 21+ needs major HAL/kernel
+work. Existing recovery base: unofficial TWRP device tree
+(`Infinix-G70/android_device_twrp_infinix_x682c`) and `x682c-twrp.img`.
 
 Order: **unlock → OrangeFox → ROM → root**. Do not skip ahead.
 
