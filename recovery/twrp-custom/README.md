@@ -75,4 +75,4 @@ fastboot flash recovery x682c-twrp.img
 ## Build output
 
 - `twrp-custom-fbe.img` (32 MiB)
-- sha256 `a3beb3f72fdd03632fc4de58b62e50eff160c15b93365d9c3123bc730cb4c0a6`
+- sha256 `47b985f3878d9fd7366efee230190e3678c548c71fb431a4c610cb9e74703f8e`

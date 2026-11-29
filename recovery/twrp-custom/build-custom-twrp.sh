@@ -36,6 +36,7 @@ mkdir -p "$WORK/root"
 echo "== inject TEE files =="
 cp -a "$ROOT/recovery/twrp-custom/files/." "$WORK/root/"
 chmod 755 "$WORK/root/vendor/bin/teei_daemon" "$WORK/root/vendor/bin/hw/"*
+chmod 644 "$WORK/root/system/lib64/libpuresoftkeymasterdevice.so" "$WORK/root/vendor/lib64/"*.so "$WORK/root/vendor/lib64/hw/"*.so "$WORK/root/vendor/thh/ta/"*
 rm -f "$WORK/root/r.cpio"
 
 echo "== repack ramdisk =="
@@ -46,9 +47,22 @@ python3 "$MK" --kernel "$WORK/unp/kernel" \
       --ramdisk "$WORK/ramdisk.gz" \
       --cmdline "bootopt=64S3,32N2,64N2 buildvariant=user buildvariant=eng" \
       --base 0x40078000 --pagesize 2048 --header_version 2 \
+      --second_offset 0x00f00000 \
       --dtb "$WORK/unp/dtb" --recovery_dtbo "$WORK/unp/recovery_dtbo" \
       --ramdisk_offset 0x07c08000 --tags_offset 0x0bc08000 \
+      --os_version 16.1.0 --os_patch_level 2099-12 \
       --output "$OUT"
+
+# stock Senpai header keeps second_addr=0x40f78000 even with no second
+# image; the python mkbootimg zeroes it. Patch it back for byte parity
+# (functionally identical: second_size stays 0).
+python3 - "$OUT" <<'PYEOF'
+import sys, struct
+p = sys.argv[1]
+d = bytearray(open(p, 'rb').read())
+struct.pack_into('<I', d, 28, 0x40F78000)
+open(p, 'wb').write(d)
+PYEOF
 
 truncate -s 33554432 "$OUT"
 echo "== done =="
