@@ -71,8 +71,8 @@ archive, SHA256 manifest, and verified source links for the exact V366 and
 fallback V360 full ROMs. The 2.8 GB and 3.2 GB firmware ZIPs stay on their
 source mirrors due GitHub asset limits; verify their hashes before flashing.
 
-The working recovery image and rollback image are in `tools/` (release
-v1.1.0 still ships the older Senpai image):
+The working recovery image is published in release v1.2.0; both images are
+in `tools/`:
 
 - `x682c-twrp.img` — TWRP 3.5.2_10-LayeardDevMod (2021-07-29). Boots,
   persists, and zip installs / `adb sideload` verified working
