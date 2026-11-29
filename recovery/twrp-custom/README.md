@@ -53,15 +53,24 @@ The pieces are individually proven on this phone:
 - gatekeeper and teei_daemon run,
 - TWRP boots with the injected ramdisk.
 
-What is not yet proven: TWRP actually attempting FBE decryption with those
-services up. On the earlier build, keymaster started **after** TWRP had already
-given up on decryption, so `/sdcard` stayed showing encrypted names. This
-build starts the services earlier (`on fs`), which is the fix being tested.
+What the phone audit found next: the Senpai ramdisk is **missing the entire
+vold layer** — no `/system/bin/vold`, no `/system/bin/vdc`, and no
+`init.recovery.vold_decrypt.rc` even though its own `init.rc` imports that
+file. TWRP's FBE decryption talks to a `sys_vold` service through the
+`cryptd` socket using `vdc`; without it, no keymaster stack can ever be
+reached. This build now injects:
 
-If decryption still does not trigger, the remaining suspect is that this
-TWRP 3.5.2 build's crypto code does not call keymaster 4.0 at all; in that
-case the next step is building TWRP from the Android 10 device tree with
-`TW_INCLUDE_CRYPTO` / `TW_INCLUDE_FBE` flags instead of repacking.
+- stock Android 10 `vold` and `vdc` from the exact V366 system image
+- their full lib closure (6 libs, NEEDED-verified, zero missing)
+- `init.recovery.vold_decrypt.rc` with the upstream `sys_vold` service
+  (TeamWin android-10 device trees; Qualcomm-only imports omitted)
+
+Audited: header byte-parity with stock, additions-only ramdisk delta,
+no duplicate service definitions in parsed rc files, full ELF closure,
+correct modes (755 binaries, 644 libs/TAs), import of microtrust rc intact.
+
+Still not proven: an actual on-device decrypt. The remaining unknown is
+whether the TEE will mint keys for the recovery context. Flash to find out;
 
 ## Keep the stock image as fallback
 
@@ -75,4 +84,4 @@ fastboot flash recovery x682c-twrp.img
 ## Build output
 
 - `twrp-custom-fbe.img` (32 MiB)
-- sha256 `47b985f3878d9fd7366efee230190e3678c548c71fb431a4c610cb9e74703f8e`
+- sha256 `bf4201ac00ef0f56f5bc8e9abe164a433c73caff597f350e4cc5dcea1e89db28`

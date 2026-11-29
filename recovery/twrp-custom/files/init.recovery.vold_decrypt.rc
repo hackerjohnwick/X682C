@@ -1,0 +1,22 @@
+# TWRP FBE decryption glue, from upstream TWRP android-10 device trees
+# (e.g. TeamWin onclite change 1897). The Senpai image's init.rc already
+# imports this file; the file itself was missing from the ramdisk.
+#
+# hwservicemanager is intentionally NOT redefined here: the ramdisk already
+# provides it in system/etc/init/hwservicemanager.rc, which recovery's init
+# parses and starts on its own ('on init').
+#
+# sys_vold runs the stock Android 10 vold (injected from the ROM system
+# image). TWRP's decryption code talks to it through the cryptd socket via
+# the injected vdc. A duplicate hwservicemanager definition would make init
+# reject this whole file.
+
+service sys_vold /system/bin/vold \
+    --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 \
+    --fsck_context=u:r:fsck:s0 --fsck_untrusted_context=u:r:fsck_untrusted:s0
+    socket vold stream 0660 root mount
+    socket cryptd stream 0660 root mount
+    setenv PATH /system/bin
+    setenv LD_LIBRARY_PATH /system/lib64:/system/lib
+    disabled
+    oneshot
