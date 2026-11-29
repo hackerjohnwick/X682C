@@ -39,6 +39,13 @@ chmod 755 "$WORK/root/vendor/bin/teei_daemon" "$WORK/root/vendor/bin/hw/"*
 chmod 644 "$WORK/root/system/lib64/libpuresoftkeymasterdevice.so" "$WORK/root/vendor/lib64/"*.so "$WORK/root/vendor/lib64/hw/"*.so "$WORK/root/vendor/thh/ta/"*
 rm -f "$WORK/root/r.cpio"
 
+echo "== patch twrp.fstab for FBE =="
+# data is f2fs (stock ROM formats userdata as f2fs), and TWRP needs the
+# keydirectory flag to know where FBE keys live (A10 MTK stores them in
+# /metadata/vold on the md_udc partition).
+sed -i 's|^/data[[:space:]]*ext4[[:space:]]*/dev/block/platform/bootdevice/by-name/userdata[[:space:]]*flags=fileencryption=aes-256-xts$|/data             f2fs     /dev/block/platform/bootdevice/by-name/userdata     flags=fileencryption=aes-256-xts;keydirectory=/metadata/vold|' "$WORK/root/system/etc/twrp.fstab"
+grep -n '^/data' "$WORK/root/system/etc/twrp.fstab"
+
 echo "== repack ramdisk =="
 ( cd "$WORK/root" && find . | cpio -o -H newc --owner=0:0 2>/dev/null | gzip -9 > "$WORK/ramdisk.gz" )
 
