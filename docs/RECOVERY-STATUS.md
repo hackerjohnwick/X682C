@@ -10,7 +10,7 @@ Updated: 2026-11-29.
 - **TWRP 3.5.2_10-LayeardDevMod is installed and persists across Android
   boots.** GUI `adb sideload` verified: test zip installed, updater RC=0.
   - Image: `x682c-twrp.img`, sha256
-    `'+H+'`
+    `64228ba3bd0ae50e2775390b89f4ec0903fd9d99e274dd6b7880f2570d51aab1`
   - Latest release: [v1.2.0](https://github.com/hackerjohnwick/X682C/releases/tag/v1.2.0).
     Phone, repo, and release asset all hash identical. Not Senpai.
   - Enter from Android: `adb reboot recovery`, or power on with
