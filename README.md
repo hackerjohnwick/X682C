@@ -316,9 +316,12 @@ SP Flash Tool bundles its own libraries.
 
 ## TODO
 
-- Build TWRP with working FBE decryption for X682C (keymaster 4.0 plus
-  Trustonic TEE TAs), so encrypted `/data` is readable without disabling
-  encryption.
+- ~~Build TWRP with working FBE decryption for X682C~~ Investigated to the
+  TEE boundary on the `custom-fbe-twrp` branch: the full keymaster/gatekeeper/
+  teei stack now runs in recovery and the unwrap request reaches the MicroTrust
+  keymaster, which refuses it (`decrypt keyblob compare hash failed`). A
+  ramdisk repack cannot cross that wall. Conclusion and evidence:
+  [twrp-custom README](../recovery/twrp-custom/README.md).
 
 ## Sources
 
