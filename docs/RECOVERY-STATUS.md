@@ -69,3 +69,11 @@ the stock system image.
 - Flash procedure and hashes: [RECOVERY-FLASH-NOTES.md](RECOVERY-FLASH-NOTES.md)
 - Test checklist: [RECOVERY-TESTING.md](RECOVERY-TESTING.md)
 - Forensic log evidence: [forensics/README.md](forensics/README.md)
+
+## Final state (2026-11-29)
+
+Custom FBE TWRP build flashed and kept: boots in 25s, UI working,
+`adb sideload` confirmed working by the user. The extra TEE services
+(keymaster, gatekeeper, teei_daemon) run but the MicroTrust TEE refuses
+the data-key unwrap in recovery context — documented, accepted.
+Encryption stays enabled; the phone is a single-user development device.
