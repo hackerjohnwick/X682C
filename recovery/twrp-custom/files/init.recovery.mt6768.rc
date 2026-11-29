@@ -1,0 +1,33 @@
+# init.recovery.mt6768.rc — custom FBE build
+# Starts the TEE stack directly on fs/boot so TWRP's decryption path has
+# keymaster available before it looks for FBE keys.
+
+on fs
+    start hwservicemanager
+    start teei_daemon
+    start keymaster-4-0
+    start gatekeeper-1-0
+
+on boot
+    start hwservicemanager
+    start keymaster-4-0
+    start gatekeeper-1-0
+
+service hwservicemanager /system/bin/hwservicemanager
+    user root
+    group root
+    onrestart setprop hwservicemanager.ready false
+    disabled
+    seclabel u:r:recovery:s0
+
+service keymaster-4-0 /vendor/bin/hw/android.hardware.keymaster@4.0-service.beanpod
+    user root
+    group root drmrpc
+    disabled
+    seclabel u:r:recovery:s0
+
+service gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0

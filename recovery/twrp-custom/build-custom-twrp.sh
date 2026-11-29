@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Build a keymaster-enabled variant of the working TWRP 3.5.2 for X682C.
+#
+# Unpacks the stock "Senpai" image, injects the TEE stack (keymaster 4.0,
+# gatekeeper, teei_daemon, Trustonic TAs, vndk-29 puresoft keymaster lib)
+# plus the autostart init rc, then repacks and pads to the 32 MiB partition.
+#
+# Requirements on this machine:
+#   - cpio, gzip, mkbootimg, unpack_bootimg.py
+#   - MKBOOTIMG_DIR must contain mkbootimg and unpack_bootimg.py, e.g.
+#     recovery/orangefox/source/out/host/linux-x86/bin and
+#     recovery/orangefox/source/system/tools/mkbootimg
+#
+# Usage:
+#   ./build-custom-twrp.sh [input.img] [output.img]
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+SRC="${1:-$ROOT/tools/x682c-twrp.img}"
+OUT="${2:-$ROOT/recovery/twrp-custom/twrp-custom-fbe.img}"
+MK="$ROOT/recovery/orangefox/source/system/tools/mkbootimg/mkbootimg.py"
+UNPACK="$ROOT/recovery/orangefox/source/system/tools/mkbootimg/unpack_bootimg.py"
+
+[ -f "$SRC" ] || { echo "missing input image: $SRC"; exit 1; }
+[ -f "$MK" ]   || { echo "missing mkbootimg.py: $MK"; exit 1; }
+[ -f "$UNPACK" ] || { echo "missing unpack_bootimg.py: $UNPACK"; exit 1; }
+
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+echo "== unpack $SRC =="
+python3 "$UNPACK" --boot_img "$SRC" --out "$WORK/unp" >/dev/null
+mkdir -p "$WORK/root"
+( cd "$WORK/root" && gzip -dc "$WORK/unp/ramdisk" | cpio -idm --quiet )
+
+echo "== inject TEE files =="
+cp -a "$ROOT/recovery/twrp-custom/files/." "$WORK/root/"
+chmod 755 "$WORK/root/vendor/bin/teei_daemon" "$WORK/root/vendor/bin/hw/"*
+rm -f "$WORK/root/r.cpio"
+
+echo "== repack ramdisk =="
+( cd "$WORK/root" && find . | cpio -o -H newc --owner=0:0 2>/dev/null | gzip -9 > "$WORK/ramdisk.gz" )
+
+echo "== mkbootimg =="
+python3 "$MK" --kernel "$WORK/unp/kernel" \
+      --ramdisk "$WORK/ramdisk.gz" \
+      --cmdline "bootopt=64S3,32N2,64N2 buildvariant=user buildvariant=eng" \
+      --base 0x40078000 --pagesize 2048 --header_version 2 \
+      --dtb "$WORK/unp/dtb" --recovery_dtbo "$WORK/unp/recovery_dtbo" \
+      --ramdisk_offset 0x07c08000 --tags_offset 0x0bc08000 \
+      --output "$OUT"
+
+truncate -s 33554432 "$OUT"
+echo "== done =="
+ls -l "$OUT"
+sha256sum "$OUT"
