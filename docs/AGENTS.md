@@ -71,7 +71,8 @@ tools/
   bypass_utility/                SLA/DAA bypass for mt6768
   exploits_collection/           payloads
   udev/                          Android/MTK udev rules
-  x682c-twrp.img                 TWRP reference
+  x682c-twrp.img                 latest working TWRP (3.5.2_10-LayeardDevMod)
+  x682c-twrp-senpai.img          old build, rollback only, broken zip installs
 README.md                        GitHub-facing overview (only root doc)
 AGENTS.md -> docs/AGENTS.md      root symlink for agent tooling
 agent.md  -> docs/AGENTS.md      lowercase root symlink
@@ -87,6 +88,7 @@ SHA256SUMS.txt                   top-level artifact hashes
 - Bypass: `Protection disabled`, target config `0x0`
 - Write: exact `logo.bin` written + read back, identical SHA256
 - Root: `sha256sum -c SHA256SUMS.txt`
+- Latest working TWRP: `x682c-twrp.img` `64228ba3bd0ae50e2775390b89f4ec0903fd9d99e274dd6b7880f2570d51aab1` — phone, repo, release v1.2.0 identical; not Senpai
 
 ## Rules
 

@@ -15,7 +15,7 @@ Device: Infinix HOT 10 X682C, MT6768, exact build
 
 ## Artifacts and hashes
 
-- TWRP 3.5.2_10-LayeardDevMod (`x682c-twrp.img`, 27,762,688 bytes)
+- TWRP 3.5.2_10-LayeardDevMod — latest working, release v1.2.0 and current phone image (`x682c-twrp.img`, 27,762,688 bytes)
   `64228ba3bd0ae50e2775390b89f4ec0903fd9d99e274dd6b7880f2570d51aab1`
 - TWRP 3.5.2_10-Senpai, rollback only (`x682c-twrp-senpai.img`,
   26,505,216 bytes) `c067a7d874fa491fa074185cf692f6220078cda69c0c887a8f781d81415ab6ea`

@@ -4,12 +4,15 @@ Updated: 2026-11-29.
 
 ## Current state — working
 
-- **Android boots normally** on exact V366, stock system restored, data
-  encrypted as shipped.
+- **Android boots normally** on exact V366, stock system restored. `/data`
+  is plain f2fs after a reverted encryption test; Android re-encrypts it on
+  the next successful boot.
 - **TWRP 3.5.2_10-LayeardDevMod is installed and persists across Android
   boots.** GUI `adb sideload` verified: test zip installed, updater RC=0.
   - Image: `x682c-twrp.img`, sha256
-    `64228ba3bd0ae50e2775390b89f4ec0903fd9d99e274dd6b7880f2570d51aab1`
+    `'+H+'`
+  - Latest release: [v1.2.0](https://github.com/hackerjohnwick/X682C/releases/tag/v1.2.0).
+    Phone, repo, and release asset all hash identical. Not Senpai.
   - Enter from Android: `adb reboot recovery`, or power on with
     **Volume Up + Power**.
 - `vbmeta` contains the verification-disabled image (flags=2), required for

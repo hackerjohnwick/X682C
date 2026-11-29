@@ -55,7 +55,7 @@ how the phone boots, how it breaks, and how to bring it back.
 | Full `super` write / NVRAM restore | ⚠️ Not executed, destructive |
 | Dead eMMC or no USB | ❌ Test point or ISP only |
 | Bootloader | ✅ Unlocked, data wiped |
-| Working custom recovery | ✅ TWRP 3.5.2_10-LayeardDevMod boots, persists, sideloads |
+| Working custom recovery | ✅ TWRP 3.5.2_10-LayeardDevMod (latest, release v1.2.0) boots, persists, sideloads |
 | OrangeFox 12.1 build | ❌ Abandoned, Android 12 init vs Android 10 vendor |
 
 **Read this first:** [Recovery readiness](docs/RECOVERY-READINESS.md) -
@@ -71,8 +71,10 @@ archive, SHA256 manifest, and verified source links for the exact V366 and
 fallback V360 full ROMs. The 2.8 GB and 3.2 GB firmware ZIPs stay on their
 source mirrors due GitHub asset limits; verify their hashes before flashing.
 
-The working recovery image is published in release v1.2.0; both images are
-in `tools/`:
+**Latest working TWRP:** release [v1.2.0](https://github.com/hackerjohnwick/X682C/releases/tag/v1.2.0)
+and `tools/x682c-twrp.img` — `3.5.2_10-LayeardDevMod`, sha256 `64228ba3bd0ae50e2775390b89f4ec0903fd9d99e274dd6b7880f2570d51aab1`. This is
+the image currently flashed on the phone, verified identical to the release
+asset. Not Senpai. Rollback image is in `tools/`:
 
 - `x682c-twrp.img` — TWRP 3.5.2_10-LayeardDevMod (2021-07-29). Boots,
   persists, and zip installs / `adb sideload` verified working
