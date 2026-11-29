@@ -15,8 +15,10 @@ Device: Infinix HOT 10 X682C, MT6768, exact build
 
 ## Artifacts and hashes
 
-- TWRP 3.5.2_10-Senpai (`x682c-twrp.img`, 26,505,216 bytes)
-  `c067a7d874fa491fa074185cf692f6220078cda69c0c887a8f781d81415ab6ea`
+- TWRP 3.5.2_10-LayeardDevMod (`x682c-twrp.img`, 27,762,688 bytes)
+  `64228ba3bd0ae50e2775390b89f4ec0903fd9d99e274dd6b7880f2570d51aab1`
+- TWRP 3.5.2_10-Senpai, rollback only (`x682c-twrp-senpai.img`,
+  26,505,216 bytes) `c067a7d874fa491fa074185cf692f6220078cda69c0c887a8f781d81415ab6ea`
 - vbmeta, verification disabled, flags=2 (`vbmeta-disabled.img`, 4,096 bytes)
   `65f5493e01ede7e538a14df063013a921ecd122680c7d3b3598d46fc7a916517`
 - BCB clear (`bcb-clear.img`, 4,096 zero bytes)

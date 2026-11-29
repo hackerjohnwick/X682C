@@ -6,9 +6,10 @@ Updated: 2026-11-29.
 
 - **Android boots normally** on exact V366, stock system restored, data
   encrypted as shipped.
-- **TWRP 3.5.2_10-Senpai is installed and persists across Android boots.**
+- **TWRP 3.5.2_10-LayeardDevMod is installed and persists across Android
+  boots.** GUI `adb sideload` verified: test zip installed, updater RC=0.
   - Image: `x682c-twrp.img`, sha256
-    `c067a7d874fa491fa074185cf692f6220078cda69c0c887a8f781d81415ab6ea`
+    `64228ba3bd0ae50e2775390b89f4ec0903fd9d99e274dd6b7880f2570d51aab1`
   - Enter from Android: `adb reboot recovery`, or power on with
     **Volume Up + Power**.
 - `vbmeta` contains the verification-disabled image (flags=2), required for
@@ -21,13 +22,18 @@ Updated: 2026-11-29.
 
 ## Why this combination works
 
-TWRP 3.5.2_10-Senpai is an Android 10 generation recovery: legacy `/init.rc`,
-no system-as-root, matching the phone's Android 10 vendor. The kernel is the
-March 2021 prebuilt; the image is 26,505,216 bytes and fits the 32 MiB
-recovery partition.
+TWRP 3.5.2_10-LayeardDevMod is an Android 10 generation recovery, from the
+MSTR Prince flashing kit. Its fstab and root-path handling match, so the zip
+installer's unmount step succeeds and the updater binary runs. The kernel is
+the March 2021 prebuilt; image is 27,762,688 bytes and fits the recovery
+partition.
 
 ## What failed
 
+- **TWRP 3.5.2_10-Senpai zip installs**: aborted before extracting the
+  updater binary with `Failed unmounting System` — its installer tried to
+  unmount `/system_root`, absent from its fstab. Replaced; Senpai image kept
+  at `tools/x682c-twrp-senpai.img` for rollback.
 - **OrangeFox R12.0 (Android 12.1 build)**: Android 12.1 system-as-root `init`
   crashed in the `vendor_init` subcontext on this Android 10 vendor
   (`avc: denied { execmem }`, SIGSEGV loop). Fixes (uncompressed init,
@@ -48,6 +54,8 @@ recovery partition.
 
 ## Known limitations
 
+- `/data` is currently plain f2fs: an encryption-disable test formatted it
+  and was reverted. Android re-encrypts it on the next successful boot.
 - `/data` is FBE-encrypted and TWRP 3.5.2 cannot decrypt it. `/sdcard` shows
   encrypted names; do not flash zips from internal storage in TWRP.
   Use `adb sideload` or an external SD card.
