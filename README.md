@@ -55,6 +55,8 @@ how the phone boots, how it breaks, and how to bring it back.
 | Full `super` write / NVRAM restore | ⚠️ Not executed, destructive |
 | Dead eMMC or no USB | ❌ Test point or ISP only |
 | Bootloader | ✅ Unlocked, data wiped |
+| Working custom recovery | ✅ TWRP 3.5.2_10-Senpai boots and persists |
+| OrangeFox 12.1 build | ❌ Abandoned, Android 12 init vs Android 10 vendor |
 
 **Read this first:** [Recovery readiness](docs/RECOVERY-READINESS.md) -
 **Learn the whole thing:** [LEARN.md](docs/LEARN.md) -
@@ -68,6 +70,17 @@ The release carries the official OTA, TWRP reference, public docs/scripts
 archive, SHA256 manifest, and verified source links for the exact V366 and
 fallback V360 full ROMs. The 2.8 GB and 3.2 GB firmware ZIPs stay on their
 source mirrors due GitHub asset limits; verify their hashes before flashing.
+
+The **latest release** also carries the working custom recovery:
+
+- `x682c-twrp.img` — TWRP 3.5.2_10-Senpai, boots on X682C
+  (sha256 `c067a7d874fa491fa074185cf692f6220078cda69c0c887a8f781d81415ab6ea`)
+- `vbmeta-disabled.img` — vbmeta with verification disabled (flags=2), required
+  for unsigned recovery images
+- `bcb-clear.img` — 4 KiB zeros to clear a stuck `boot-recovery` flag in `misc`
+
+Flash with `fastboot flash recovery x682c-twrp.img` while Android is up, then
+boot with **Volume Up + Power**. Details: [recovery status](docs/RECOVERY-STATUS.md).
 
 ## Device
 
@@ -200,12 +213,22 @@ process after `Protection disabled`. Do not run `gettargetconfig` first.
 │   ├── BACKUP-MANIFEST.md            NVRAM/IMEI manifest
 │   ├── RESEARCH-X682C.md             videos, forums, tools
 │   ├── PLAN-lineageos.md             custom ROM plan
+│   ├── RECOVERY-STATUS.md            working TWRP + what failed
+│   ├── RECOVERY-TESTING.md           recovery test checklist
+│   ├── RECOVERY-FLASH-NOTES.md       partition sizes and flash hashes
+│   ├── forensics/                    expdb dumps and findings
 │   ├── device-info/                  private raw dump
 │   └── ota-metadata/                 OTA metadata
 ├── scripts/
 │   ├── dump-nvram.py                 post-bypass partition dump
 │   ├── verify-write.py               write and read-back check
+│   ├── flash-partition.py            BROM partition writer with hash verify
+│   ├── dump-crash.py                 read-only expdb/misc dump
+│   ├── recover-and-log.py            dump logs then restore stock recovery
+│   ├── install-twrp-diff.py          stock system + diff blocks + TWRP
+│   ├── full-restore-normal.py        stock super + patched system + TWRP
 │   └── backup-critical.sh            reference script
+├── recovery/orangefox/               device tree + build script (build tree ignored)
 ├── firmware/                         local only, gitignored
 ├── backup/                           local only, private
 └── tools/                            SPFT, mtkclient, bypass, udev, TWRP
@@ -227,6 +250,10 @@ Full annotated inventory: [PROJECT-STRUCTURE.md](docs/PROJECT-STRUCTURE.md).
 | [EXACT-V366-RESTORE.md](docs/EXACT-V366-RESTORE.md) | Fallback V360 plus OTA restore. |
 | [BACKUP-MANIFEST.md](docs/BACKUP-MANIFEST.md) | 25-partition NVRAM/IMEI backup and restore list. |
 | [RESEARCH-X682C.md](docs/RESEARCH-X682C.md) | Exact-model videos, forums, blogs, auth methods. |
+| [RECOVERY-STATUS.md](docs/RECOVERY-STATUS.md) | Working TWRP setup, why OrangeFox 12.1 failed, restore service. |
+| [RECOVERY-TESTING.md](docs/RECOVERY-TESTING.md) | Recovery boot and persistence test checklist. |
+| [RECOVERY-FLASH-NOTES.md](docs/RECOVERY-FLASH-NOTES.md) | Partition sizes, flash commands, hashes. |
+| [forensics/](docs/forensics/README.md) | expdb dumps and findings from recovery experiments. |
 | [PLAN-lineageos.md](docs/PLAN-lineageos.md) | Future LineageOS + OrangeFox + Magisk plan. |
 | [PROJECT-STRUCTURE.md](docs/PROJECT-STRUCTURE.md) | Annotated file and folder inventory. |
 
@@ -241,6 +268,7 @@ recovery.bin = exact V366 recovery.img
 nvram.bin    contains NVD_IMEI
 proinfo.bin  contains the device serial
 write test   exact logo.bin written, read back, hash identical
+TWRP 3.5.2   c067a7d874fa491fa074185cf692f6220078cda69c0c887a8f781d81415ab6ea
 ```
 
 Details: [V366 evidence](docs/V366-info.md) -
@@ -285,6 +313,12 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
 SP Flash Tool bundles its own libraries.
+
+## TODO
+
+- Build TWRP with working FBE decryption for X682C (keymaster 4.0 plus
+  Trustonic TEE TAs), so encrypted `/data` is readable without disabling
+  encryption.
 
 ## Sources
 
