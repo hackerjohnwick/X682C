@@ -1,8 +1,6 @@
 # Private device data — never commit
 docs/device-info/
-backup/mtk-bypass/
-backup/*.tar.zst
-backup/*.sha256
+backup/
 
 # Large/proprietary binaries - keep locally or publish via Releases
 firmware/*.zip

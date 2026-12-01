@@ -19,7 +19,7 @@ reference.
 5. [Firmware, ROMs, OTAs](#part-5-firmware-roms-otas)
 6. [NVRAM, IMEI, calibration](#part-6-nvram-imei-calibration)
 7. [Bootloader](#part-7-bootloader)
-8. [Custom recovery](#part-8-custom-recovery-twrp--orangefox)
+8. [Custom recovery](#part-8-custom-recovery-twrp)
 9. [Custom ROM](#part-9-custom-rom-lineageos--gsi)
 10. [Root](#part-10-root-magisk)
 11. [Bootloop](#part-11-bootloop)
@@ -33,10 +33,9 @@ reference.
 19. [Glossary](#part-19-glossary-with-analogies)
 20. [Check yourself](#part-20-check-yourself)
 
-> This guide teaches. It does not replace `README.md` at the repo root (quick
-> start), `docs/AGENTS.md` (operational playbook), or
-> `docs/PROJECT-STRUCTURE.md` (inventory).
-> Everything here is about understanding and doing safely.
+> This guide teaches. The quick start is `README.md`; the operational
+> playbook is `docs/AGENTS.md`. Everything here is about understanding and
+> doing safely.
 
 ---
 
@@ -610,8 +609,8 @@ If rejected:
 - update ADB/fastboot
 - check USB cable/port
 
-**This was not executed on this phone.** The plan is in
-`docs/PLAN-lineageos.md`.
+This was executed on this phone on 2026-11-24. See
+`docs/GUIDE-UNLOCK-BOOTLOADER.md` for the current procedure.
 
 **Analogy:** asking the manager to remove the master lock; it wipes the
 building’s personal lockers.
@@ -646,7 +645,7 @@ Relocking with custom software can brick or refuse to boot.
 
 ---
 
-## Part 8: Custom recovery (TWRP / OrangeFox)
+## Part 8: Custom recovery (TWRP)
 
 ### 8.1 What recovery is
 
@@ -684,59 +683,35 @@ Recovery must:
 
 **Analogy:** the workshop must know the warehouse’s movable walls.
 
-### 8.4 Building OrangeFox/TWRP
+### 8.4 What happened on this phone
 
-Inputs:
+- **TWRP 3.5.2 LayeardDevMod** is the working recovery. It boots, sideloads,
+  installs zips, mounts dynamic `system`, and persists when Android's restore
+  files are deleted.
+- **OrangeFox 12.1 failed.** It is an Android 12.1 recovery on an Android 10
+  vendor. `init` crashed in `vendor_init` with `avc: denied { execmem }` and a
+  SIGSEGV loop. It reached the splash, never the UI.
+- **Custom FBE TWRP failed at the TEE.** Stock vold/keymaster/teei were
+  injected; all services ran; TWRP read the real key files; the unwrap request
+  reached MicroTrust, which answered
+  `km4 AES_decrypt_ctr: decrypt keyblob compare hash failed`.
+  Recovery boot state cannot unwrap a blob made by the full Android boot.
 
-- device tree: `device/infinix/X682C`
-- kernel: stock 4.14 or prebuilt
-- vendor blobs: from stock ROM
-- fstab: dynamic super, non-A/B
-- BoardConfig flags:
-  - `PRODUCT_USE_DYNAMIC_PARTITIONS := true`
-  - `TW_INCLUDE_FASTBOOTD := true`
-  - recovery partition present
-  - `TARGET_ARCH=arm64`, `TARGET_2ND_ARCH=arm`
+### 8.5 Recovery hard lessons
 
-Build:
-
-```sh
-source build/envsetup.sh
-lunch fox_X682C-eng
-mka recoveryimage
-```
-
-Test:
-
-```sh
-fastboot boot recovery.img
-# if unsupported:
-fastboot flash recovery recovery.img
-```
-
-**Analogy:** build a workshop that fits this basement; do not use a random
-workshop from another building.
-
-### 8.5 Why custom recovery bootloops/fails
-
-| Cause | Symptom | Fix |
-|---|---|---|
-| Wrong kernel/ramdisk | Black screen/loop | Use matched stock kernel |
-| Wrong fstab | Cannot mount data/super | Fix fstab |
-| AVB/vbmeta | Verification failure | Disable verity/verification |
-| Encryption | Data unreadable | Format data or decrypt |
-| Sparse super | Mount fail | Use fastbootd/TWRP support |
-| Wrong device tree | Touch/display dead | Correct device tree |
-| Boot image too large | Flash fail | Trim ramdisk/modules |
-
-**Analogy:** a workshop with the wrong door sizes cannot open the rooms.
+| Lesson | Why |
+|:---|:---|
+| Match recovery generation to vendor | Android 12 init on Android 10 vendor crashes |
+| Flash, do not `fastboot boot` | This LK crashes on booting arbitrary images |
+| Remove Android's restore files | Otherwise stock recovery returns |
+| Sideload when data is encrypted | TWRP cannot read `/sdcard` |
+| Never remove the only working recovery | Keep a known-good image |
 
 ### 8.6 Recovery backups
 
-A nandroid can back up `boot`, `system`, `vendor`, `data`. For this kit, the
-most important backups are already in `backup/mtk-bypass/`.
-
-**Analogy:** photocopy the certificates before renovating.
+The most important backups are already in `backup/mtk-bypass/`: `boot`,
+`recovery`, `nvram`, `nvdata`, `persist`, `proinfo`, and the rest. A nandroid
+adds `system`, `vendor`, and user data but does not replace those.
 
 ---
 
@@ -764,64 +739,41 @@ A replacement Android system built from source or a generic image:
 
 ### 9.3 This phone’s reality
 
-- Android 10 vendor, kernel 4.14
+- Android 10 vendor, kernel **4.14**
 - no official LineageOS device tree
-- no official OrangeFox
+- **no X682C kernel source**; only prebuilt kernels
 - dynamic `super`, non-A/B
 - MT6768 HALs from Transsion/MediaTek
+- public full-ROM tree exists only for **LOS 18.1 / Android 11**
 
-Realistic target: **LineageOS 21 (Android 14)** with the 4.14 kernel, or a GSI.
-Newer LineageOS may require a newer kernel/GKI this phone never had.
+Realistic ceiling: **LineageOS 18.1**. LOS 17.1 is the closest vendor match.
+Android 14+ is a research port, not a weekend build.
 
-**Analogy:** fitting a modern engine into an older car; possible, but the
-mounts and wiring must match.
+### 9.4 Why Android 14+ is not worth it here
 
-### 9.4 Build flow (high level)
+| Wall | Detail |
+|:---|:---|
+| Vendor API 29 | VNDK 29, HIDL keymaster 4.0, old audio/camera/RIL |
+| KeyMint/APEX | Android 14+ expects newer userspace contracts |
+| Kernel 4.14 | at the eBPF edge; no source to patch |
+| No kernel source | cannot fix drivers or backport cleanly |
+| No maintained tree | only Android 11 tree is public |
+| Risk | one phone, hours per experiment |
 
-```sh
-repo init -u https://github.com/LineageOS/android.git -b lineage-21.0
-repo sync -c -j8
-source build/envsetup.sh
-breakfast X682C
-brunch X682C
-```
+An Android 16 GSI on this vendor stayed at Orange State and never enumerated
+ADB. The full story is in `docs/HISTORY-WHY-STOCK.md`.
 
-**Analogy:** gather the blueprint, parts, and tools, then assemble.
+### 9.5 If you still try a ROM
 
-### 9.5 Flashing a ROM
+Start from the public `hot10` LOS 18.1 tree with the exact V366 vendor blobs.
+Do not start at LOS 21+. Use a **spare** X682C, never the only phone. Validate
+the build in an emulator/Cuttlefish for framework-only changes; vendor, RIL,
+camera, TEE, and boot behavior still need hardware.
 
-Dynamic partitions need fastbootd:
+### 9.6 Conclusion
 
-```sh
-fastboot reboot fastboot
-fastboot flash system system.img
-fastboot flash boot boot.img
-fastboot --disable-verity --disable-verification flash vbmeta vbmeta.img
-fastboot reboot
-```
-
-Wipe data when moving from stock/another ROM.
-
-**Analogy:** replace the rooms, engine, and inspection policy together.
-
-### 9.6 Why custom ROMs fail
-
-| Cause | Result |
-|---|---|
-| Wrong vendor blobs | Camera/RIL/audio dead |
-| Wrong kernel | No boot |
-| Missing firmware | No modem/Wi-Fi |
-| AVB not disabled | Verification loop |
-| Wrong partition sizes | Flash fails |
-| Encryption mismatch | Bootloop at lock |
-| Wrong GSI arch | No boot |
-| SELinux denial | Services crash |
-| Kernel too old for Android | Bootloop |
-
-**Analogy:** a body that rejects the transplanted organ; compatibility is
-everything.
-
----
+For this phone, stock Android 10 + TWRP + Magisk is the reliable setup. A
+custom ROM is not worth the risk unless Android 11 is a hard requirement.
 
 ## Part 10: Root (Magisk)
 
@@ -1185,8 +1137,7 @@ Direct eMMC access bypasses SoC. Used for dead USB/eMMC.
 - `tools/SP_Flash_Tool...` — SPFT
 - `tools/mtkclient` — mtkclient
 - `tools/bypass_utility` — auth bypass
-- `docs/` — notes/research
-- `docs/PROJECT-STRUCTURE.md` — map
+- `docs/` — guides, history, teaching guide
 
 ### 16.2 What is verified
 
@@ -1206,7 +1157,8 @@ Direct eMMC access bypasses SoC. Used for dead USB/eMMC.
 
 ### 16.4 Current state
 
-Phone online, exact V366, green verified boot, stock splash, NVRAM backup done.
+Phone online on exact V366, bootloader unlocked (orange), TWRP persistent,
+Magisk 31.1 installed, NVRAM backup verified. No custom ROM.
 
 ---
 
