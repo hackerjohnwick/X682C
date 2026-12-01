@@ -23,3 +23,10 @@ release-assets/
 
 # Large raw logs
 *.cpio
+
+# Removed / agent-only files — do not re-add
+AGENTS.md
+agent.md
+docs/AGENTS.md
+docs/BACKUP-MANIFEST.md
+docs/HISTORY-WHY-STOCK.md

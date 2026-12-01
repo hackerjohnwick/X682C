@@ -28,7 +28,7 @@ It also contains a full teaching guide explaining how this phone boots, stores
 data, breaks, and recovers.
 
 This is **not** a custom-ROM project. The phone stays on stock Android 10.
-Why is documented in [HISTORY-WHY-STOCK.md](docs/HISTORY-WHY-STOCK.md).
+Why is documented in [NOTES.md](docs/NOTES.md#why-custom-rom-is-not-worth-it).
 
 ## Start here
 
@@ -39,7 +39,7 @@ Why is documented in [HISTORY-WHY-STOCK.md](docs/HISTORY-WHY-STOCK.md).
 | Root with Magisk | [GUIDE-ROOT-MAGISK.md](docs/GUIDE-ROOT-MAGISK.md) |
 | Fix a bootloop, soft brick, or dead recovery | [GUIDE-RECOVERY.md](docs/GUIDE-RECOVERY.md) |
 | Learn every concept and flow | [LEARN.md](docs/LEARN.md) |
-| Why Android 14+ / custom ROMs are not worth it here | [HISTORY-WHY-STOCK.md](docs/HISTORY-WHY-STOCK.md) |
+| Why Android 14+ / custom ROMs are not worth it here | [NOTES.md](docs/NOTES.md#why-custom-rom-is-not-worth-it) |
 
 ## Current state
 
@@ -58,17 +58,14 @@ Why is documented in [HISTORY-WHY-STOCK.md](docs/HISTORY-WHY-STOCK.md).
 ```text
 .
 ├── README.md
-├── AGENTS.md -> docs/AGENTS.md
 ├── SHA256SUMS.txt
 ├── docs/
 │   ├── GUIDE-UNLOCK-BOOTLOADER.md
 │   ├── GUIDE-INSTALL-TWRP.md
 │   ├── GUIDE-ROOT-MAGISK.md
 │   ├── GUIDE-RECOVERY.md
-│   ├── HISTORY-WHY-STOCK.md
+│   ├── NOTES.md
 │   ├── LEARN.md
-│   ├── AGENTS.md
-│   ├── BACKUP-MANIFEST.md
 │   └── BLOATWARE-AUDIT.md
 ├── scripts/
 │   ├── unlock-bootloader.sh

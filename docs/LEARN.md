@@ -33,9 +33,9 @@ reference.
 19. [Glossary](#part-19-glossary-with-analogies)
 20. [Check yourself](#part-20-check-yourself)
 
-> This guide teaches. The quick start is `README.md`; the operational
-> playbook is `docs/AGENTS.md`. Everything here is about understanding and
-> doing safely.
+> This guide teaches. The quick start is `README.md`; operational rules,
+> backup details, and history are in `docs/NOTES.md`. Everything here is about
+> understanding and doing safely.
 
 ---
 
@@ -761,7 +761,7 @@ Android 14+ is a research port, not a weekend build.
 | Risk | one phone, hours per experiment |
 
 An Android 16 GSI on this vendor stayed at Orange State and never enumerated
-ADB. The full story is in `docs/HISTORY-WHY-STOCK.md`.
+ADB. The full story is in `docs/NOTES.md#why-custom-rom-is-not-worth-it`.
 
 ### 9.5 If you still try a ROM
 
