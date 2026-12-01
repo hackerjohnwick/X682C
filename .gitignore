@@ -21,14 +21,5 @@ hwparam.json
 # Local release staging
 release-assets/
 
-# Recovery build tree (regenerable, huge)
-recovery/orangefox/source/
-recovery/orangefox/toolchain/
-recovery/orangefox/out/
-recovery/orangefox/output/*.img
-recovery/orangefox/*.sha256
-recovery/orangefox/device_infinix_X682C/prebuilt/Image.gz.2021-tw
-
-# Large raw logs and dumps
-docs/forensics/*.bin
+# Large raw logs
 *.cpio
